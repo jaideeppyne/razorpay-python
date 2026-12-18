@@ -189,7 +189,15 @@ class Client:
                 else:
                     msg = ""
                     code = ""
-                    json_response = response.json()
+                    try:
+                        json_response = response.json()
+                    except ValueError as exc:
+                        # Proxy and gateway failures may have HTML or no body.
+                        if 500 <= response.status_code < 600:
+                            raise ServerError(
+                                "Razorpay API returned HTTP {}".format(response.status_code)
+                            ) from exc
+                        raise
                     if 'error' in json_response:
                         if 'description' in json_response['error']:
                             msg = json_response['error']['description']

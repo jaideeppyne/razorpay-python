@@ -776,3 +776,7 @@ client.iin.fetch(tokenIin)
 <br>
 <br>
 **For reference click [here](https://razorpay.com/docs/api/payments/)**
+
+An HTTP 5xx response without a JSON body, such as a gateway error page, raises
+`razorpay.errors.ServerError` with the HTTP status code. This does not add retries
+or change how Razorpay's structured error responses are mapped.

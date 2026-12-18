@@ -87,3 +87,19 @@ class TestClientError(ClientTestCase):
             ServerError,
             self.client.payment.all,
             {'count': count})
+
+    @responses.activate
+    def test_non_json_server_error(self):
+        url = '{}?count=10'.format(self.base_url)
+        cases = (
+            (502, '<html>Bad Gateway</html>', 'text/html'),
+            (503, 'Service unavailable', 'text/plain'),
+            (504, '', 'text/plain'),
+        )
+
+        for status, body, content_type in cases:
+            with self.subTest(status=status):
+                responses.add(responses.GET, url, status=status, body=body,
+                              content_type=content_type, match_querystring=True)
+                with self.assertRaisesRegex(ServerError, 'HTTP {}'.format(status)):
+                    self.client.payment.all({'count': 10})
